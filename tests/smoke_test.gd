@@ -1,89 +1,103 @@
 extends Node
-## 冒烟测试：检查主场景、键盘移动及墙体阻挡。
-## 退出码 0 = 通过，1 = 失败；输出统一以 [SMOKE] 开头，便于日志检索。
 
-const MAIN_SCENE_PATH: String = "res://scenes/main/Main.tscn"
+const DEMO = preload("res://scenes/ascii_demo/AsciiArtDemo.tscn")
+const LIBRARY = preload("res://scripts/presentation/ascii_clip_library.gd")
+const Sprite = preload("res://scripts/presentation/ascii_sprite.gd")
+
+var _failures := PackedStringArray()
 
 
 func _ready() -> void:
-	var failures: PackedStringArray = PackedStringArray()
-	if not ResourceLoader.exists(MAIN_SCENE_PATH):
-		failures.append("主场景不存在：" + MAIN_SCENE_PATH)
-		_finish(failures, 0)
-		return
-
-	var packed: PackedScene = load(MAIN_SCENE_PATH) as PackedScene
-	if packed == null:
-		failures.append("主场景无法作为 PackedScene 加载：" + MAIN_SCENE_PATH)
-		_finish(failures, 0)
-		return
-
-	var root: Node = packed.instantiate()
-	if root == null:
-		failures.append("主场景实例化失败")
-		_finish(failures, 0)
-		return
-
-	add_child(root)
-	if root.get_child_count() == 0:
-		failures.append("主场景根节点 %s 没有子节点" % root.name)
-
-	var node_count: int = _count_nodes(root)
-	if node_count <= 1:
-		failures.append("节点树非空断言失败：节点数=%d" % node_count)
-
-	await _check_room_movement(root, failures)
-	_finish(failures, node_count)
+	_run.call_deferred()
 
 
-func _check_room_movement(root: Node, failures: PackedStringArray) -> void:
-	var player := root.get_node_or_null("%Player") as CharacterBody2D
-	if player == null:
-		failures.append("主场景缺少玩家物理体")
-		return
+func _run() -> void:
+	var demo := DEMO.instantiate()
+	add_child(demo)
+	_check(ProjectSettings.get_setting("application/run/main_scene") == DEMO.resource_path, "启动场景未切换")
+	var player := demo.get_node("%Player") as Sprite
+	var enemy := demo.get_node("%Enemy") as Sprite
+	var quantum := demo.get_node("%Quantum") as Sprite
+	var player_clips := LIBRARY.read(player.artwork)
+	for clip_name: StringName in [&"idle", &"walk", &"attack", &"hit", &"death"]:
+		_check(player.frame_count(clip_name) >= 2, "玩家动画缺帧：%s" % clip_name)
+		if player.frame_count(clip_name) >= 2:
+			var frames := player_clips[clip_name].frames
+			_check(frames[0] != frames[1], "玩家图稿没有换帧：%s" % clip_name)
+	for sprite in [enemy, quantum]:
+		var clips := LIBRARY.read(sprite.artwork)
+		_check(sprite.frame_count(&"idle") >= 2, "独立待机缺帧：%s" % sprite.name)
+		if sprite.frame_count(&"idle") >= 2:
+			_check(clips[&"idle"].frames[0] != clips[&"idle"].frames[1], "待机帧重复：%s" % sprite.name)
+	for layer in ["Cavern", "Gate", "Ledge"]:
+		var sprite := demo.get_node("Stage/" + layer) as Sprite
+		_check(sprite.frame_count(&"idle") == 1, "环境图层未加载：%s" % layer)
 
-	var spawn := player.position
-	# 发送物理按键而非直接激活动作，输入绑定有误时测试也能捕获。
+	var player_start: Vector2 = player.position
+	var enemy_start: Vector2 = enemy.position
 	_set_key(KEY_D, true)
-	await _physics_frames(60)
+	await _physics_frames(16)
 	_set_key(KEY_D, false)
-	if player.position.x <= spawn.x + 40.0 or not is_equal_approx(player.position.y, spawn.y):
-		failures.append("按 D 未能稳定向右移动：%s" % player.position)
-	elif absf(player.position.x - 242.0) > 1.0 or player.get_slide_collision_count() == 0:
-		failures.append("内墙未在预期边界阻挡玩家：%s" % player.position)
+	_check(player.position.x > player_start.x + 20 and player.current_clip == &"walk", "玩家移动或行走动画未触发")
+	_check(enemy.position == enemy_start, "玩家输入移动了敌人")
 
+	var player_stop: Vector2 = player.position
 	_set_key(KEY_LEFT, true)
-	await _physics_frames(85)
+	await _physics_frames(16)
 	_set_key(KEY_LEFT, false)
-	if absf(player.position.x - 38.0) > 1.0 or player.get_slide_collision_count() == 0:
-		failures.append("按左方向键未到达外墙，或外墙未阻挡玩家：%s" % player.position)
+	_check(enemy.position.x < enemy_start.x - 16 and enemy.current_clip == &"idle", "敌人未独立移动或未保持待机动画")
+	_check(player.position == player_stop and player.current_clip == &"idle", "敌人输入移动了玩家")
+
+	_key_tap(KEY_SPACE)
+	_check(player.current_clip == &"attack", "攻击键未切换动画")
+	await _physics_frames(46)
+	_check(player.current_clip == &"idle", "攻击结束未返回待机")
+	_key_tap(KEY_H)
+	_check(player.current_clip == &"hit", "受击键未切换动画")
+	_key_tap(KEY_K)
+	_check(player.current_clip == &"death", "死亡键未切换动画")
+	await _physics_frames(42)
+	_check(player.current_clip == &"death" and player.frame_index == 2 and not player.playing, "死亡未停在末帧")
+	_key_tap(KEY_R)
+	_check(player.current_clip == &"idle" and player.position == player_start and enemy.position == enemy_start, "重置无效")
+
+	enemy.play(&"idle", true)
+	enemy.set_process(false)
+	enemy.playback_speed = 0.0
+	enemy.advance(3.0)
+	_check(enemy.frame_index == 0, "播放速度为 0 时未暂停")
+	enemy.playback_speed = 2.0
+	enemy.advance(0.2)
+	_check(enemy.frame_index == 1, "独立播放倍速未生效")
+
+	if _failures.is_empty():
+		print("[SMOKE] PASS Demo 入口、独立移动、五种玩家动画、敌人和环境逐帧动画、播放速度")
+		get_tree().quit(0)
+	else:
+		for failure in _failures:
+			printerr("[SMOKE] FAIL " + failure)
+		get_tree().quit(1)
+
+
+func _check(condition: bool, description: String) -> void:
+	if not condition:
+		_failures.append(description)
 
 
 func _set_key(key: Key, pressed: bool) -> void:
 	var event := InputEventKey.new()
+	event.keycode = key
 	event.physical_keycode = key
 	event.pressed = pressed
 	Input.parse_input_event(event)
+	Input.flush_buffered_events()
+
+
+func _key_tap(key: Key) -> void:
+	_set_key(key, true)
+	_set_key(key, false)
 
 
 func _physics_frames(count: int) -> void:
-	for frame in range(count):
+	for frame in count:
 		await get_tree().physics_frame
-
-
-func _count_nodes(node: Node) -> int:
-	var total: int = 1
-	for child in node.get_children():
-		total += _count_nodes(child)
-	return total
-
-
-func _finish(failures: PackedStringArray, node_count: int) -> void:
-	if failures.is_empty():
-		print("[SMOKE] PASS 主场景节点数=%d" % node_count)
-		print("[SMOKE] PASS 键盘移动、内墙和外墙阻挡")
-		get_tree().quit(0)
-		return
-	for message in failures:
-		printerr("[SMOKE] FAIL " + message)
-	get_tree().quit(1)

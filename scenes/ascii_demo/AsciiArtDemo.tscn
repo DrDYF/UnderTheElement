@@ -1,0 +1,138 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scenes/ascii_demo/ascii_demo.gd" id="1_demo"]
+[ext_resource type="Script" path="res://scripts/presentation/ascii_sprite.gd" id="2_sprite"]
+
+[sub_resource type="SystemFont" id="SystemFont_Mono"]
+font_names = PackedStringArray("Consolas", "Cascadia Mono", "DejaVu Sans Mono", "Courier New")
+
+[node name="AsciiArtDemo" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_demo")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.014, 0.015, 0.017, 1)
+
+[node name="Stage" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -480.0
+offset_top = -300.0
+offset_right = 480.0
+offset_bottom = 300.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Cavern" type="Node2D" parent="Stage"]
+position = Vector2(42, 102)
+script = ExtResource("2_sprite")
+artwork = "res://assets/ascii/environment/cavern.txt"
+font = SubResource("SystemFont_Mono")
+font_size = 15
+line_height = 15.0
+foreground = Color(0.27, 0.275, 0.28, 1)
+foreground_by_glyph = Dictionary[String, Color]({"+": Color(0.42, 0.42, 0.42, 1), ".": Color(0.32, 0.33, 0.34, 1), "/": Color(0.33, 0.335, 0.34, 1), ":": Color(0.22, 0.225, 0.23, 1), ";": Color(0.185, 0.19, 0.20, 1), "=": Color(0.38, 0.385, 0.39, 1), "\\": Color(0.33, 0.335, 0.34, 1)})
+
+[node name="Gate" type="Node2D" parent="Stage"]
+position = Vector2(467, 147)
+script = ExtResource("2_sprite")
+artwork = "res://assets/ascii/environment/gate.txt"
+font = SubResource("SystemFont_Mono")
+font_size = 11
+line_height = 10.0
+foreground = Color(0.46, 0.47, 0.48, 1)
+foreground_by_glyph = Dictionary[String, Color]({":": Color(0.23, 0.25, 0.26, 1), ";": Color(0.19, 0.20, 0.21, 1), "O": Color(0.33, 0.56, 0.58, 1)})
+
+[node name="Quantum" type="Node2D" parent="Stage"]
+unique_name_in_owner = true
+z_index = 1
+position = Vector2(553, 199)
+script = ExtResource("2_sprite")
+artwork = "res://assets/ascii/environment/quantum.txt"
+font = SubResource("SystemFont_Mono")
+font_size = 10
+line_height = 9.0
+foreground = Color(0.32, 0.56, 0.58, 1)
+foreground_by_glyph = Dictionary[String, Color]({"*": Color(0.55, 0.78, 0.79, 1)})
+playback_speed = 0.8
+
+[node name="Ledge" type="Node2D" parent="Stage"]
+position = Vector2(42, 385)
+script = ExtResource("2_sprite")
+artwork = "res://assets/ascii/environment/ledge.txt"
+font = SubResource("SystemFont_Mono")
+font_size = 15
+line_height = 13.0
+foreground = Color(0.41, 0.405, 0.40, 1)
+foreground_by_glyph = Dictionary[String, Color]({",": Color(0.27, 0.27, 0.27, 1), ".": Color(0.33, 0.34, 0.35, 1), "/": Color(0.30, 0.31, 0.32, 1), ":": Color(0.245, 0.25, 0.26, 1), ";": Color(0.22, 0.225, 0.23, 1), "\\": Color(0.30, 0.31, 0.32, 1), "_": Color(0.515, 0.51, 0.50, 1)})
+
+[node name="Player" type="Node2D" parent="Stage"]
+unique_name_in_owner = true
+z_index = 3
+position = Vector2(283, 451)
+script = ExtResource("2_sprite")
+artwork = "res://assets/ascii/characters/player.txt"
+font = SubResource("SystemFont_Mono")
+font_size = 19
+line_height = 14.0
+pivot = Vector2(129, 182)
+foreground = Color(0.88, 0.87, 0.83, 1)
+foreground_by_glyph = Dictionary[String, Color]({"*": Color(0.93, 0.58, 0.28, 1), ".": Color(0.65, 0.68, 0.68, 1), ":": Color(0.45, 0.48, 0.48, 1), "o": Color(0.94, 0.89, 0.77, 1), "~": Color(0.68, 0.85, 0.85, 1)})
+background_by_glyph = Dictionary[String, Color]({"*": Color(0.15, 0.08, 0.04, 1)})
+
+[node name="Enemy" type="Node2D" parent="Stage"]
+unique_name_in_owner = true
+z_index = 2
+position = Vector2(724, 453)
+scale = Vector2(0.89, 0.89)
+script = ExtResource("2_sprite")
+artwork = "res://assets/ascii/enemies/sentinel.txt"
+font = SubResource("SystemFont_Mono")
+font_size = 16
+line_height = 14.0
+pivot = Vector2(160, 168)
+foreground = Color(0.73, 0.75, 0.75, 1)
+foreground_by_glyph = Dictionary[String, Color]({"!": Color(0.91, 0.34, 0.30, 1), "+": Color(0.78, 0.44, 0.38, 1), ":": Color(0.40, 0.425, 0.43, 1), ";": Color(0.55, 0.57, 0.57, 1)})
+background_by_glyph = Dictionary[String, Color]({"!": Color(0.13, 0.04, 0.04, 1)})
+playback_speed = 0.72
+
+[node name="Title" type="Label" parent="Stage"]
+offset_left = 42.0
+offset_top = 33.0
+offset_right = 475.0
+offset_bottom = 74.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.86, 0.85, 0.82, 1)
+theme_override_fonts/font = SubResource("SystemFont_Mono")
+theme_override_font_sizes/font_size = 31
+text = "Under the Element"
+
+[node name="Plate" type="Label" parent="Stage"]
+offset_left = 500.0
+offset_top = 44.0
+offset_right = 916.0
+offset_bottom = 66.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.55, 0.56, 0.57, 1)
+theme_override_fonts/font = SubResource("SystemFont_Mono")
+theme_override_font_sizes/font_size = 15
+text = "01 / THE SEALED GATE"
+horizontal_alignment = 2

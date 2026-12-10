@@ -2,15 +2,15 @@
 
 ## 运行原型
 
-用 Godot `4.7.2.stable.official.ed1daf0bf` 打开仓库根的 `project.godot`，按 `F5` 运行。`WASD` 或方向键控制 `@`，`#` 是会阻挡移动的墙。当前房间用于验证 ASCII 网格和物理移动，不代表正式视角或关卡。
+用 Godot `4.7.2.stable.official.ed1daf0bf` 打开仓库根的 `project.godot`，按 `F5` 进入 ASCII 美术验证 Demo。`WASD` 移动玩家，方向键移动敌人；`Space`、`H`、`K` 预览玩家的攻击、受击和死亡动画，`R` 重置站位。攻击只播放动画，不结算伤害；空间和站位也不是正式关卡或视角的定案。
 
-无窗口验证命令见 [AGENTS.md](AGENTS.md#66-已实测的引擎版本与命令)，冒烟测试覆盖主场景加载、键位以及内外墙阻挡。
+[实际截图](docs/media/ascii-demo-idle.png) · [ASCII 图稿与帧格式](assets/ascii/README.md) · [无窗口冒烟测试](AGENTS.md#66-已实测的引擎版本与命令)
 
 ---
 
 ## 基础设定
 - **游戏引擎**：**Godot**
-- **画风**：**简单像素风**
+- **画风**：**ASCII 字符插画与逐帧动画**
 - **视角**：2.5D  
 - **终极目标**：**贤者之石**
 - **思想**：**Infinity**、**Quantum Mechanics**
