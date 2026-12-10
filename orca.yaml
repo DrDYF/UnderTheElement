@@ -1,0 +1,6 @@
+# Orca 工作区配置
+# 每新建一个工作区时，先跑一次 Godot 导入，避免打开工程报资源未导入。
+
+scripts:
+  setup: |
+    "D:\Godot\Godot_v4.7.2-stable_win64_console.exe" --headless --path . --import
