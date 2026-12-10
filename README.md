@@ -1,5 +1,11 @@
 # Under the Element 游戏设计文档
 
+## 运行原型
+
+用 Godot `4.7.2.stable.official.ed1daf0bf` 打开仓库根的 `project.godot`，按 `F5` 运行。`WASD` 或方向键控制 `@`，`#` 是会阻挡移动的墙。当前房间用于验证 ASCII 网格和物理移动，不代表正式视角或关卡。
+
+无窗口验证命令见 [AGENTS.md](AGENTS.md#66-已实测的引擎版本与命令)，冒烟测试覆盖主场景加载、键位以及内外墙阻挡。
+
 ---
 
 ## 基础设定

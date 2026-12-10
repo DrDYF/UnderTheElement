@@ -1,0 +1,133 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scenes/main/ascii_room_view.gd" id="1_room_view"]
+[ext_resource type="Script" path="res://scenes/player/prototype_player.gd" id="2_player"]
+
+[sub_resource type="SystemFont" id="SystemFont_Ascii"]
+font_names = PackedStringArray("Cascadia Mono", "Consolas", "DejaVu Sans Mono", "Courier New")
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_HorizontalWall"]
+size = Vector2(756, 28)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_VerticalWall"]
+size = Vector2(28, 364)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_VerticalDivider"]
+size = Vector2(28, 196)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_HorizontalDivider"]
+size = Vector2(168, 28)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_Player"]
+radius = 10.0
+
+[node name="Main" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.055, 0.067, 0.067, 1)
+
+[node name="Playfield" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -378.0
+offset_top = -245.0
+offset_right = 378.0
+offset_bottom = 245.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="ProjectNameLabel" type="Label" parent="Playfield"]
+layout_mode = 0
+offset_right = 416.0
+offset_bottom = 38.0
+theme_override_colors/font_color = Color(0.88, 0.91, 0.88, 1)
+theme_override_fonts/font = SubResource("SystemFont_Ascii")
+theme_override_font_sizes/font_size = 28
+text = "Under the Element"
+
+[node name="RoomLabel" type="Label" parent="Playfield"]
+layout_mode = 0
+offset_left = 530.0
+offset_right = 756.0
+offset_bottom = 38.0
+theme_override_colors/font_color = Color(0.56, 0.67, 0.64, 1)
+theme_override_fonts/font = SubResource("SystemFont_Ascii")
+theme_override_font_sizes/font_size = 16
+text = "01 / TEST ROOM"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Room" type="Node2D" parent="Playfield"]
+position = Vector2(0, 70)
+
+[node name="Walls" type="StaticBody2D" parent="Playfield/Room"]
+
+[node name="Top" type="CollisionShape2D" parent="Playfield/Room/Walls"]
+position = Vector2(378, 14)
+shape = SubResource("RectangleShape2D_HorizontalWall")
+
+[node name="Bottom" type="CollisionShape2D" parent="Playfield/Room/Walls"]
+position = Vector2(378, 406)
+shape = SubResource("RectangleShape2D_HorizontalWall")
+
+[node name="Left" type="CollisionShape2D" parent="Playfield/Room/Walls"]
+position = Vector2(14, 210)
+shape = SubResource("RectangleShape2D_VerticalWall")
+
+[node name="Right" type="CollisionShape2D" parent="Playfield/Room/Walls"]
+position = Vector2(742, 210)
+shape = SubResource("RectangleShape2D_VerticalWall")
+
+[node name="VerticalDivider" type="CollisionShape2D" parent="Playfield/Room/Walls"]
+position = Vector2(266, 182)
+shape = SubResource("RectangleShape2D_VerticalDivider")
+
+[node name="HorizontalDivider" type="CollisionShape2D" parent="Playfield/Room/Walls"]
+position = Vector2(560, 238)
+shape = SubResource("RectangleShape2D_HorizontalDivider")
+
+[node name="AsciiView" type="Node2D" parent="Playfield/Room" node_paths=PackedStringArray("wall_body")]
+script = ExtResource("1_room_view")
+glyph_font = SubResource("SystemFont_Ascii")
+wall_body = NodePath("../Walls")
+
+[node name="Player" type="CharacterBody2D" parent="Playfield/Room"]
+unique_name_in_owner = true
+position = Vector2(154, 154)
+motion_mode = 1
+script = ExtResource("2_player")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Playfield/Room/Player"]
+shape = SubResource("CircleShape2D_Player")
+
+[node name="Glyph" type="Label" parent="Playfield/Room/Player"]
+offset_left = -18.0
+offset_top = -18.0
+offset_right = 18.0
+offset_bottom = 18.0
+theme_override_colors/font_color = Color(1, 0.8, 0.46, 1)
+theme_override_colors/font_outline_color = Color(0.055, 0.067, 0.067, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = SubResource("SystemFont_Ascii")
+theme_override_font_sizes/font_size = 26
+text = "@"
+horizontal_alignment = 1
+vertical_alignment = 1
